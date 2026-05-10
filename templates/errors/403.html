@@ -1,0 +1,11 @@
+{% extends "base_public.html" %}
+
+{% block title %}Acceso Denegado{% endblock %}
+
+{% block content %}
+    <h2 style="color: #dc3545;">403 - Acceso Denegado</h2>
+    <p style="text-align: center;">No tienes permisos para acceder a esta página.</p>
+    <div class="link">
+        <a href="{% url 'dashboard:redirect_by_role' %}">Volver a mi panel</a>
+    </div>
+{% endblock %}

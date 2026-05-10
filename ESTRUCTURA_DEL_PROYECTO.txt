@@ -1,0 +1,74 @@
+================================================================================
+EXPLICACION DE LA ESTRUCTURA DEL PROYECTO DJANGO
+================================================================================
+
+1. CORE/  ->  NUCLEO DE CONFIGURACION
+   ---------------------------------------------------------------------------
+   - settings.py: Configuracion global (base de datos, apps, templates, etc.).
+   - urls.py: Enrutador maestro. Decide que APP maneja cada URL.
+   - wsgi.py / asgi.py: Puntos de entrada para servidores de produccion.
+
+   RELACION: Django lee settings.py para arrancar y urls.py para enrutar
+   cada peticion del navegador a la app correspondiente.
+
+
+2. APPS/ACCOUNTS/  ->  MODULO DE AUTENTICACION Y ROLES
+   ---------------------------------------------------------------------------
+   - models.py: Extiende User de Django con campo "rol" (Admin, Gestor, Usuario, Visitante).
+   - forms.py: Formularios de registro, login y edicion de perfil.
+   - views.py: Logica de registro, login, logout y editar perfil.
+   - decorators.py: Funciones que protegen vistas segun el rol requerido.
+   - admin.py: Configuracion del panel Django Admin para usuarios y perfiles.
+
+   RELACION: Al registrarse se crea User + Perfil. Al hacer login se lee
+   request.user.perfil.rol para saber que pantalla mostrar.
+
+
+3. APPS/DASHBOARD/  ->  MODULO DE VISTAS POR ROL
+   ---------------------------------------------------------------------------
+   - views.py: 4 vistas principales (una por rol), protegidas por decoradores.
+   - templates/dashboard/: HTML que el usuario ve. Heredan de base.html.
+   - models.py: Aqui iran las tablas especificas de TU proyecto.
+
+   RELACION: Login -> redireccion por rol -> decorador verifica acceso ->
+   muestra template correspondiente. Si el rol no coincide, devuelve 403.
+
+
+4. TEMPLATES/  ->  PLANTILLAS GLOBALES
+   ---------------------------------------------------------------------------
+   - base_public.html: Esqueleto para paginas publicas (login, registro).
+   - registration/: Formularios de acceso y edicion de perfil.
+   - errors/403.html: Pagina de "Acceso Denegado".
+
+   RELACION: Los templates de cada app heredan de estos archivos base usando
+   {% extends %}. Cambias el menu en un solo lugar y se actualiza todo.
+
+
+5. REQUIREMENTS.TXT  ->  DEPENDENCIAS
+   ---------------------------------------------------------------------------
+   Django, Pillow (imagenes), python-decouple (variables de entorno).
+
+
+6. .ENV.EXAMPLE  ->  CONFIGURACION SEGURA
+   ---------------------------------------------------------------------------
+   Plantilla de variables sensibles. En produccion NUNCA subas el .env real.
+
+
+================================================================================
+FLUJO DE DATOS
+================================================================================
+
+Navegador
+    -> urls.py (core) enruta a la app correspondiente
+        -> /accounts/  -> apps/accounts/urls.py
+        -> /dashboard/ -> apps/dashboard/urls.py
+
+    -> La vista (views.py) ejecuta logica:
+        - ¿Esta logueado? -> Si no, redirige a login.
+        - ¿Rol correcto?   -> Si no, muestra 403.
+        - ¿Es formulario?  -> Valida con forms.py y guarda en models.py.
+
+    -> La vista devuelve un template HTML con los datos.
+
+    -> El template hereda de base.html y muestra la informacion al usuario.
+================================================================================
