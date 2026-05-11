@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Mis Juegos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🎮 Mis Juegos Subidos</h1>
+    <p style="color: #888; font-size: 14px; margin-top: 8px;">Aquí ves el estado de tus juegos y los comentarios de los moderadores.</p>
+    <a href="{% url 'games:subir_juego' %}" style="display: inline-block; margin-top: 16px; padding: 12px 24px; background: #ff6600; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">➕ Subir nuevo juego</a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+    {% for juego in juegos %}
+    <div style="background: #1a1a1a; border-radius: 8px; padding: 20px; border: 2px solid
+        {% if juego.estado == 'activo' %}#27ae60{% elif juego.estado == 'rechazado' %}#e74c3c{% else %}#f39c12{% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <h3 style="color: #ff6600; font-size: 16px; font-weight: 600;">{{ juego.titulo }}</h3>
+            <div style="display: flex; gap: 8px;">
+                <a href="{% url 'games:editar_juego' juego.slug %}" style="color: #3498db; text-decoration: none; font-size: 12px; font-weight: 500;">✏️ Editar</a>
+                <a href="{% url 'games:eliminar_juego' juego.slug %}" style="color: #e74c3c; text-decoration: none; font-size: 12px; font-weight: 500;">🗑️ Eliminar</a>
+            </div>
+        </div>
+
+        <p style="color: #888; font-size: 13px; line-height: 1.5; margin-bottom: 12px;">{{ juego.descripcion|truncatechars:120|default:"Sin descripción" }}</p>
+
+        <div style="margin-bottom: 12px;">
+            <span style="display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; color: #fff;
+                {% if juego.estado == 'activo' %}background: #27ae60;
+                {% elif juego.estado == 'rechazado' %}background: #e74c3c;
+                {% else %}background: #f39c12;{% endif %}">
+                {{ juego.get_estado_display }}
+            </span>
+            <span style="color: #666; font-size: 12px; margin-left: 10px;">👁 {{ juego.visitas }} visitas</span>
+        </div>
+
+        {% if juego.notas_moderacion %}
+        <div style="background: #2c1a1a; border-left: 3px solid #e74c3c; padding: 12px; border-radius: 0 4px 4px 0; margin-top: 12px;">
+            <p style="color: #e74c3c; font-size: 12px; font-weight: 600; margin: 0;">Nota del moderador:</p>
+            <p style="color: #ccc; font-size: 13px; margin: 6px 0 0; line-height: 1.5;">{{ juego.notas_moderacion }}</p>
+        </div>
+        {% endif %}
+
+        <p style="color: #444; font-size: 11px; margin-top: 12px;">Subido el {{ juego.creado_en|date:"d/m/Y" }}</p>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+        <p style="color: #888; font-size: 16px;">No has subido juegos aún.</p>
+        <a href="{% url 'games:subir_juego' %}" style="display: inline-block; margin-top: 16px; color: #ff6600; text-decoration: none; font-weight: 500;">Sube tu primer juego →</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

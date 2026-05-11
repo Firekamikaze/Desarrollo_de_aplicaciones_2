@@ -1,7 +1,5 @@
 """
-Formularios personalizados para registro y edición de usuarios.
-Django ya trae formularios de autenticación, pero aquí los extendemos
-para incluir el campo de rol y datos del perfil.
+Formularios de autenticación depurados.
 """
 
 from django import forms
@@ -10,14 +8,10 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from .models import Perfil
 
 
-# --------------------------------------------------------------------------
-# FORMULARIO DE REGISTRO
-# --------------------------------------------------------------------------
 class RegistroForm(UserCreationForm):
     """
-    Formulario de registro de nuevos usuarios.
-    Hereda de UserCreationForm (que ya valida contraseñas y duplicados).
-    Agregamos email, nombre, apellido y rol.
+    Registro de nuevos usuarios.
+    ROLES: administrador, gestor, usuario (SIN visitante).
     """
     email = forms.EmailField(
         required=True,
@@ -40,32 +34,30 @@ class RegistroForm(UserCreationForm):
     )
     rol = forms.ChoiceField(
         label='Tipo de cuenta',
-        choices=Perfil.ROL_OPCIONES,
+        choices=[
+            ('usuario', 'Usuario'),
+            ('gestor', 'Gestor'),
+            ('administrador', 'Administrador'),
+        ],
         initial='usuario',
         widget=forms.Select(attrs={'class': 'form-control'})
     )
 
     class Meta:
         model = User
-        # Campos que aparecerán en el formulario (en este orden)
         fields = ['username', 'first_name', 'last_name', 'email', 'rol', 'password1', 'password2']
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
     def save(self, commit=True):
-        """
-        Sobrescribimos save() para crear automáticamente el Perfil 
-        con el rol seleccionado al momento de guardar el User.
-        """
-        user = super().save(commit=False)  # Crea el User pero no lo guarda aún
+        user = super().save(commit=False)
         user.email = self.cleaned_data['email']
         user.first_name = self.cleaned_data['first_name']
         user.last_name = self.cleaned_data['last_name']
 
         if commit:
-            user.save()  # Guarda el User en la base de datos
-            # Crea o actualiza el perfil con el rol elegido
+            user.save()
             Perfil.objects.create(
                 user=user,
                 rol=self.cleaned_data['rol']
@@ -73,13 +65,9 @@ class RegistroForm(UserCreationForm):
         return user
 
 
-# --------------------------------------------------------------------------
-# FORMULARIO DE LOGIN (personalización de estilos)
-# --------------------------------------------------------------------------
 class LoginForm(AuthenticationForm):
     """
-    Formulario de inicio de sesión.
-    Hereda de AuthenticationForm y solo personaliza los widgets (apariencia).
+    Login con manejo visual de errores.
     """
     username = forms.CharField(
         widget=forms.TextInput(attrs={
@@ -95,26 +83,18 @@ class LoginForm(AuthenticationForm):
     )
 
 
-# --------------------------------------------------------------------------
-# FORMULARIO DE EDICIÓN DE PERFIL
-# --------------------------------------------------------------------------
 class PerfilForm(forms.ModelForm):
     """
-    Formulario para que el usuario edite su propio perfil.
-    Incluye campos del User (nombre, apellido, email) y del Perfil (teléfono, foto).
+    Edición de perfil SIN foto ni fecha de nacimiento.
+    Solo datos esenciales: nombre, apellido, email, teléfono.
     """
-    first_name = forms.CharField(label='Nombre', max_length=30)
-    last_name = forms.CharField(label='Apellido', max_length=30)
-    email = forms.EmailField(label='Correo electrónico')
+    first_name = forms.CharField(label='Nombre', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    last_name = forms.CharField(label='Apellido', max_length=30, widget=forms.TextInput(attrs={'class': 'form-control'}))
+    email = forms.EmailField(label='Correo electrónico', widget=forms.EmailInput(attrs={'class': 'form-control'}))
 
     class Meta:
         model = Perfil
-        fields = ['first_name', 'last_name', 'email', 'telefono', 'foto', 'fecha_nacimiento']
+        fields = ['telefono']  # Solo telefono del perfil
         widgets = {
-            'telefono': forms.TextInput(attrs={'class': 'form-control'}),
-            'foto': forms.FileInput(attrs={'class': 'form-control'}),
-            'fecha_nacimiento': forms.DateInput(attrs={
-                'class': 'form-control',
-                'type': 'date'
-            }),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono opcional'}),
         }

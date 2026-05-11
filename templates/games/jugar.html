@@ -1,0 +1,77 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ juego.titulo }}{% endblock %}
+
+{% block content %}
+<style>
+    #game-wrapper {
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid #333;
+        height: 70vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+    #loading {
+        position: absolute;
+        color: #ff6600;
+        font-size: 18px;
+        font-weight: 500;
+    }
+    #player { width: 100%; height: 100%; }
+</style>
+
+<div class="card">
+    <h1 style="font-size: 22px;">🎮 {{ juego.titulo }}</h1>
+    <p style="color: #888; font-size: 14px; margin-top: 8px;">
+        {% if juego.desarrollador %}<strong style="color: #aaa;">Desarrollador:</strong> {{ juego.desarrollador }} |{% endif %}
+        {% if juego.anio_lanzamiento %}<strong style="color: #aaa;">Año:</strong> {{ juego.anio_lanzamiento }} |{% endif %}
+        <strong style="color: #aaa;">Visitas:</strong> {{ juego.visitas }} |
+        <strong style="color: #aaa;">Subido por:</strong> {{ juego.subido_por.username|default:"Anónimo" }}
+    </p>
+</div>
+
+<div id="game-wrapper">
+    <div id="loading">⏳ Cargando Ruffle...</div>
+    <div id="player"></div>
+</div>
+
+<script src="{% static 'ruffle/ruffle.js' %}"></script>
+<script>
+    window.RufflePlayer = window.RufflePlayer || {};
+    window.RufflePlayer.config = {
+        "autoplay": "on",
+        "splashScreen": false,
+        "unmuteOverlay": "hidden",
+        "warnOnUnsupportedContent": false,
+        "letterbox": "on",
+        "scale": "showAll",
+        "backgroundColor": "#000000"
+    };
+
+    window.addEventListener("load", function() {
+        const loading = document.getElementById("loading");
+        try {
+            const ruffle = window.RufflePlayer.newest();
+            const player = ruffle.createPlayer();
+            player.style.width = "100%";
+            player.style.height = "100%";
+            document.getElementById("player").appendChild(player);
+
+            player.load("{{ swf_url }}").then(() => {
+                loading.style.display = "none";
+            }).catch((err) => {
+                loading.textContent = "❌ Error al cargar el juego";
+                console.error(err);
+            });
+        } catch (e) {
+            loading.textContent = "❌ Error al iniciar Ruffle";
+            console.error(e);
+        }
+    });
+</script>
+{% endblock %}

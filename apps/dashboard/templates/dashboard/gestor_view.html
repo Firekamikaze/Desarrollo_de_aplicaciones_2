@@ -3,15 +3,28 @@
 {% block title %}Panel de Gestor{% endblock %}
 
 {% block content %}
+<div class="card">
+    <h1>📋 Panel de Gestor</h1>
+    <p style="margin-top: 8px;">Gestiona operaciones diarias y moderación de contenido.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
     <div class="card">
-        <h1>📋 {{ titulo }}</h1>
-        <p>{{ descripcion }}</p>
-        <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
-        <p><strong>Tus herramientas:</strong></p>
-        <ul style="margin-left: 20px; color: #7f8c8d;">
-            <li>Gestión de operaciones diarias</li>
-            <li>Reportes y estadísticas</li>
-            <li>Coordinación de equipos</li>
-        </ul>
+        <h2>🛡️ Moderar Juegos</h2>
+        <p>Revisa, aprueba o rechaza juegos enviados por usuarios.</p>
+        <a href="{% url 'games:pendientes' %}" class="btn" style="margin-top: 12px;">Ir a moderación</a>
     </div>
+    
+    <div class="card">
+        <h2>📊 Reportes</h2>
+        <p>Consulta estadísticas de uso y actividad.</p>
+        <a href="{% url 'dashboard:reportes' %}" class="btn" style="margin-top: 12px;">Ver reportes</a>
+    </div>
+    
+    <div class="card">
+        <h2>🎮 Catálogo</h2>
+        <p>Visualiza todos los juegos activos en el sistema.</p>
+        <a href="{% url 'games:catalogo' %}" class="btn" style="margin-top: 12px;">Ver catálogo</a>
+    </div>
+</div>
 {% endblock %}

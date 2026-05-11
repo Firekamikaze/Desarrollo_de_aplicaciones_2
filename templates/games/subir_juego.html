@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Subir Juego{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <h1>➕ Subir nuevo juego</h1>
+    <p style="color: #888; font-size: 14px; margin-top: 8px;">El juego quedará en <strong style="color: #f39c12;">revisión</strong> hasta que un gestor lo apruebe.</p>
+
+    <form method="post" enctype="multipart/form-data" style="margin-top: 24px;">
+        {% csrf_token %}
+        {% for field in form %}
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: #aaa; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="color: #555; font-size: 11px; display: block; margin-top: 4px;">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <p style="color: #e74c3c; font-size: 12px; margin: 6px 0 0; font-weight: 500;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <button type="submit" style="flex: 1; padding: 14px; background: #ff6600; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;">Subir juego</button>
+            <a href="{% url 'games:mis_juegos' %}" style="padding: 14px 24px; background: transparent; border: 1px solid #444; color: #888; border-radius: 8px; text-decoration: none; font-size: 15px; text-align: center;">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

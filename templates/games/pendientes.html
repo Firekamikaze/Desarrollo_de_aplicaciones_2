@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Moderación de Juegos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🛡️ Juegos en Revisión</h1>
+    <p style="color: #888; font-size: 14px; margin-top: 8px;">Revisa, aprueba o rechaza los juegos enviados por los usuarios.</p>
+</div>
+
+<div style="margin-top: 20px;">
+    {% for juego in juegos %}
+    <div style="background: #1a1a1a; border-radius: 8px; padding: 20px; margin-bottom: 16px; border: 1px solid #333;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+                <h3 style="color: #ff6600; font-size: 17px; font-weight: 600; margin-bottom: 6px;">{{ juego.titulo }}</h3>
+                <p style="color: #888; font-size: 13px; line-height: 1.5;">{{ juego.descripcion|default:"Sin descripción" }}</p>
+                <p style="color: #666; font-size: 12px; margin-top: 8px;">
+                    <strong>Subido por:</strong> {{ juego.subido_por.username }} |
+                    <strong>Fecha:</strong> {{ juego.creado_en|date:"d/m/Y H:i" }} |
+                    <strong>Categoría:</strong> {{ juego.categoria.nombre|default:"Ninguna" }}
+                </p>
+            </div>
+            {% if juego.archivo_swf %}
+            <a href="{{ juego.archivo_swf.url }}" target="_blank" style="color: #ff6600; text-decoration: none; font-size: 12px; font-weight: 500; padding: 6px 12px; border: 1px solid #ff6600; border-radius: 6px;">📥 Descargar .swf</a>
+            {% endif %}
+        </div>
+
+        <form method="post" style="margin-top: 16px;">
+            {% csrf_token %}
+            <input type="hidden" name="juego_id" value="{{ juego.id }}">
+            <div style="display: flex; gap: 10px; align-items: start; flex-wrap: wrap;">
+                <select name="estado" style="padding: 10px 14px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff; font-family: inherit; font-size: 14px; min-width: 160px;">
+                    <option value="activo">✅ Aprobar (Activo)</option>
+                    <option value="rechazado">❌ Rechazar</option>
+                    <option value="inactivo">🚫 Inactivo</option>
+                </select>
+                <input type="text" name="notas" placeholder="Notas para el usuario (obligatorio si rechazas)" style="flex: 1; min-width: 200px; padding: 10px 14px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff; font-family: inherit; font-size: 14px;">
+                <button type="submit" style="padding: 10px 20px; background: #ff6600; color: #fff; border: none; border-radius: 6px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">Guardar</button>
+            </div>
+        </form>
+    </div>
+    {% empty %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <p style="color: #888; font-size: 16px;">🎉 No hay juegos pendientes de revisión.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

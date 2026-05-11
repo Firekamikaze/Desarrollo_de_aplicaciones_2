@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Eliminar {{ juego.titulo }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; text-align: center;">
+    <h1 style="color: #e74c3c;">🗑️ Eliminar juego</h1>
+    <p style="color: #888; font-size: 16px; margin: 16px 0;">¿Estás seguro de que quieres eliminar <strong style="color: #fff;">"{{ juego.titulo }}"</strong>?</p>
+    <p style="color: #e74c3c; font-size: 14px; margin-bottom: 24px;">Esta acción no se puede deshacer.</p>
+
+    <form method="post" style="display: flex; gap: 12px; justify-content: center;">
+        {% csrf_token %}
+        <button type="submit" style="padding: 12px 24px; background: #e74c3c; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;">Sí, eliminar</button>
+        <a href="{% url 'games:mis_juegos' %}" style="padding: 12px 24px; background: transparent; border: 1px solid #444; color: #888; border-radius: 8px; text-decoration: none; font-size: 15px;">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

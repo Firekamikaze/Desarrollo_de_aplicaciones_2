@@ -1,122 +1,94 @@
 """
-Vistas del dashboard según roles.
-Cada vista está protegida por un decorador que verifica el rol del usuario.
+Vistas del dashboard segun roles.
+Cada vista esta protegida por un decorador que verifica el rol del usuario.
 """
 
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.db.models import Sum
 from apps.accounts.decorators import (
-    admin_required, gestor_required, usuario_required, 
-    visitante_required, admin_o_gestor_required
+    admin_required, gestor_required, usuario_required,
+    admin_o_gestor_required
 )
+from apps.games.models import Juego
 
-
-# --------------------------------------------------------------------------
-# VISTA REDIRECTORA POR ROL (después del login)
-# --------------------------------------------------------------------------
 @login_required
 def redirect_by_role(request):
     """
-    Redirige al usuario a la vista correspondiente según su rol.
-    Se usa como LOGIN_REDIRECT_URL en settings.py.
+    Redirige al usuario a la vista correspondiente segun su rol.
     """
     if not hasattr(request.user, 'perfil'):
         return render(request, 'errors/403.html', status=403)
 
     rol = request.user.perfil.rol
 
-    # Diccionario de redirección: rol -> nombre de la URL
     destinos = {
         'administrador': 'dashboard:admin_panel',
         'gestor': 'dashboard:gestor_panel',
         'usuario': 'dashboard:usuario_panel',
-        'visitante': 'dashboard:visitante_panel',
     }
 
-    return redirect(destinos.get(rol, 'dashboard:visitante_panel'))
+    return redirect(destinos.get(rol, 'games:catalogo'))
 
 
-# --------------------------------------------------------------------------
-# VISTA PARA ADMINISTRADORES
-# --------------------------------------------------------------------------
 @login_required
 @admin_required
 def admin_panel(request):
     """
     Panel exclusivo para Administradores.
-    Pueden gestionar usuarios, ver estadísticas globales, configurar el sistema.
     """
-    contexto = {
-        'titulo': 'Panel de Administración',
-        'descripcion': 'Bienvenido, Administrador. Aquí tienes control total del sistema.',
-        'usuarios_count': '...',  # Aquí irían consultas reales a la BD
-    }
-    return render(request, 'dashboard/admin_view.html', contexto)
+    return render(request, 'dashboard/admin_view.html', {
+        'titulo': 'Panel de Administracion',
+        'descripcion': 'Bienvenido, Administrador. Aqui tienes control total del sistema.',
+    })
 
 
-# --------------------------------------------------------------------------
-# VISTA PARA GESTORES
-# --------------------------------------------------------------------------
 @login_required
 @gestor_required
 def gestor_panel(request):
     """
     Panel para Gestores.
-    Manejan operaciones del día a día: pedidos, clientes, reportes.
     """
-    contexto = {
+    return render(request, 'dashboard/gestor_view.html', {
         'titulo': 'Panel de Gestor',
-        'descripcion': 'Bienvenido, Gestor. Administra las operaciones aquí.',
-    }
-    return render(request, 'dashboard/gestor_view.html', contexto)
+        'descripcion': 'Bienvenido, Gestor. Administra las operaciones aqui.',
+    })
 
 
-# --------------------------------------------------------------------------
-# VISTA PARA USUARIOS ESTÁNDAR
-# --------------------------------------------------------------------------
 @login_required
 @usuario_required
 def usuario_panel(request):
     """
-    Panel para Usuarios estándar.
-    Acceso a sus propios datos, historial, configuraciones personales.
+    Panel para Usuarios estandar.
     """
-    contexto = {
+    return render(request, 'dashboard/usuario_view.html', {
         'titulo': 'Mi Panel',
         'descripcion': f'Bienvenido, {request.user.first_name}. Este es tu espacio personal.',
-    }
-    return render(request, 'dashboard/usuario_view.html', contexto)
+    })
 
 
-# --------------------------------------------------------------------------
-# VISTA PARA VISITANTES
-# --------------------------------------------------------------------------
-@login_required
-@visitante_required
-def visitante_panel(request):
-    """
-    Panel para Visitantes.
-    Acceso muy limitado, solo información pública o de lectura.
-    """
-    contexto = {
-        'titulo': 'Acceso de Visitante',
-        'descripcion': 'Bienvenido, Visitante. Tu acceso es de solo lectura.',
-    }
-    return render(request, 'dashboard/visitante_view.html', contexto)
-
-
-# --------------------------------------------------------------------------
-# VISTA COMPARTIDA (ADMIN + GESTOR)
-# --------------------------------------------------------------------------
 @login_required
 @admin_o_gestor_required
 def reportes_view(request):
     """
-    Ejemplo de vista compartida entre roles.
-    Tanto Administradores como Gestores pueden ver reportes.
+    Vista compartida entre Administradores y Gestores.
+    Muestra métricas reales del sistema.
     """
-    contexto = {
+    total_juegos = Juego.objects.count()
+    juegos_activos = Juego.objects.filter(estado='activo').count()
+    juegos_revision = Juego.objects.filter(estado='revision').count()
+    total_usuarios = User.objects.count()
+
+    visitas_agg = Juego.objects.aggregate(total=Sum('visitas'))
+    visitas_totales = visitas_agg['total'] or 0
+
+    return render(request, 'dashboard/reportes.html', {
         'titulo': 'Reportes Operativos',
         'descripcion': 'Esta vista es accesible tanto para Administradores como para Gestores.',
-    }
-    return render(request, 'dashboard/reportes.html', contexto)
+        'total_juegos': total_juegos,
+        'juegos_activos': juegos_activos,
+        'juegos_revision': juegos_revision,
+        'total_usuarios': total_usuarios,
+        'visitas_totales': visitas_totales,
+    })

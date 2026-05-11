@@ -1,6 +1,5 @@
 """
-Vistas de la app de autenticación.
-Manejan el registro, login, logout y edición de perfil.
+Vistas de autenticación con UX mejorada.
 """
 
 from django.shortcuts import render, redirect
@@ -10,13 +9,9 @@ from django.contrib import messages
 from .forms import RegistroForm, LoginForm, PerfilForm
 
 
-# --------------------------------------------------------------------------
-# VISTA DE REGISTRO
-# --------------------------------------------------------------------------
 def registro_view(request):
     """
-    Permite a nuevos usuarios crear una cuenta.
-    Si el usuario ya está logueado, lo redirige al dashboard.
+    Registro de nuevos usuarios.
     """
     if request.user.is_authenticated:
         return redirect('dashboard:redirect_by_role')
@@ -24,8 +19,8 @@ def registro_view(request):
     if request.method == 'POST':
         form = RegistroForm(request.POST)
         if form.is_valid():
-            user = form.save()  # Guarda User + Perfil con rol
-            login(request, user)  # Inicia sesión automáticamente
+            user = form.save()
+            login(request, user)
             messages.success(request, f'¡Bienvenido, {user.username}! Tu cuenta ha sido creada.')
             return redirect('dashboard:redirect_by_role')
         else:
@@ -36,19 +31,17 @@ def registro_view(request):
     return render(request, 'registration/register.html', {'form': form})
 
 
-# --------------------------------------------------------------------------
-# VISTA DE LOGIN
-# --------------------------------------------------------------------------
 def login_view(request):
     """
-    Permite a usuarios existentes iniciar sesión.
-    Usa nuestro LoginForm personalizado para mantener estilos consistentes.
+    Login con reintentos ilimitados.
+    Muestra errores específicos sin bloquear el formulario.
     """
     if request.user.is_authenticated:
         return redirect('dashboard:redirect_by_role')
 
+    form = LoginForm(request, data=request.POST or None)
+
     if request.method == 'POST':
-        form = LoginForm(request, data=request.POST)
         if form.is_valid():
             username = form.cleaned_data.get('username')
             password = form.cleaned_data.get('password')
@@ -57,55 +50,41 @@ def login_view(request):
                 login(request, user)
                 messages.success(request, f'¡Hola de nuevo, {user.username}!')
                 return redirect('dashboard:redirect_by_role')
-        else:
-            messages.error(request, 'Usuario o contraseña incorrectos.')
-    else:
-        form = LoginForm()
+        # Si falla, el form ya tiene los errores adjuntos
+        # No redirigimos, recargamos la misma página con errores visibles
 
     return render(request, 'registration/login.html', {'form': form})
 
 
-# --------------------------------------------------------------------------
-# VISTA DE LOGOUT
-# --------------------------------------------------------------------------
 @login_required
 def logout_view(request):
     """
-    Cierra la sesión del usuario y lo redirige al login.
-    El decorador @login_required asegura que solo usuarios logueados puedan "desloguearse".
+    Cierra sesión y redirige al catálogo público.
     """
     logout(request)
     messages.info(request, 'Has cerrado sesión correctamente.')
-    return redirect('accounts:login')
+    return redirect('games:catalogo')
 
 
-# --------------------------------------------------------------------------
-# VISTA DE EDICIÓN DE PERFIL
-# --------------------------------------------------------------------------
 @login_required
 def editar_perfil_view(request):
     """
-    Permite al usuario logueado modificar sus datos personales.
-    Actualiza tanto el modelo User como el modelo Perfil en un solo formulario.
+    Edición de perfil limpia: nombre, apellido, email, teléfono.
     """
     user = request.user
-    perfil = user.perfil  # Accede al perfil gracias a related_name='perfil'
+    perfil = user.perfil
 
     if request.method == 'POST':
-        form = PerfilForm(request.POST, request.FILES, instance=perfil)
+        form = PerfilForm(request.POST, instance=perfil)
         if form.is_valid():
-            # Actualiza datos del User
             user.first_name = form.cleaned_data['first_name']
             user.last_name = form.cleaned_data['last_name']
             user.email = form.cleaned_data['email']
             user.save()
-
-            # Actualiza datos del Perfil (el form se encarga del resto)
             form.save()
             messages.success(request, 'Tu perfil ha sido actualizado.')
             return redirect('dashboard:redirect_by_role')
     else:
-        # Precarga los datos actuales del User en el formulario
         form = PerfilForm(instance=perfil, initial={
             'first_name': user.first_name,
             'last_name': user.last_name,

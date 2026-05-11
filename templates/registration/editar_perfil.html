@@ -1,21 +1,40 @@
 {% extends "base_public.html" %}
+
 {% block title %}Editar Perfil{% endblock %}
+
 {% block content %}
-    <h2>Editar Mi Perfil</h2>
-    <form method="post" enctype="multipart/form-data">
+    <div class="logo">
+        <h1>👤 Mi Perfil</h1>
+        <p>Edita tu información</p>
+    </div>
+
+    <form method="post">
         {% csrf_token %}
-        {% for field in form %}
-            <div class="form-group">
-                {{ field.label_tag }}
-                {{ field }}
-                {% for error in field.errors %}
-                    <p style="color: red; font-size: 12px;">{{ error }}</p>
-                {% endfor %}
-            </div>
-        {% endfor %}
-        <button type="submit">Guardar Cambios</button>
+        
+        <div class="form-group">
+            <label>Nombre</label>
+            <input type="text" name="first_name" value="{{ form.initial.first_name }}" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>Apellido</label>
+            <input type="text" name="last_name" value="{{ form.initial.last_name }}" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label>Correo electrónico</label>
+            <input type="email" name="email" value="{{ form.initial.email }}" class="form-control">
+        </div>
+
+        <div class="form-group">
+            {{ form.telefono.label_tag }}
+            {{ form.telefono }}
+        </div>
+
+        <button type="submit">Guardar cambios</button>
     </form>
-    <div class="link">
-        <a href="{% url 'dashboard:redirect_by_role' %}">Volver al panel</a>
+
+    <div class="links">
+        <a href="{% url 'dashboard:redirect_by_role' %}">← Volver al panel</a>
     </div>
 {% endblock %}
